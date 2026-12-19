@@ -38,6 +38,7 @@ def main() -> None:
     assert mfa.region_for_country("HU") == "EU"
     assert mfa.region_for_country("US") == "US"
     assert mfa.is_mfa_required_error(Exception("user login requires 2fa authentication"))
+    assert mfa.is_mfa_required_error(Exception("Authenticator code required"))
 
     flow = flow_module.VeSyncFlowHandler()
     flow.hass = SimpleNamespace(config=SimpleNamespace(country="HU"))
