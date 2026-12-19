@@ -1,29 +1,13 @@
 # Contributing
 
-Keep changes narrow. The current repository is a diagnostic probe for VeSync
-2FA, not a replacement VeSync integration.
-
-The working Home Assistant Core `vesync` integration must remain completely
-separate from this code while the MFA protocol is still being discovered.
+Keep changes focused on the production `custom_components/vesync` integration. It overrides Home Assistant Core’s integration and delegates device platforms to Core. Preserve existing config entries, device and entity identities, and normal non-MFA login behaviour.
 
 For a pull request:
 
-1. Explain the failure or protocol question being addressed.
-2. Link the relevant Home Assistant or `pyvesync` upstream issue when one exists.
-3. Do not add `custom_components/vesync` to this repository.
-4. Do not create VeSync entities, devices or persistent config entries in the
-   probe.
-5. Do not include captured credentials, email addresses, tokens, account IDs,
-   authorization codes, `bizToken` values, device CIDs, MAC addresses or raw
-   VeSync responses.
-6. Do not add a guessed second-factor endpoint. MFA submission code needs
-   reproducible, sanitized evidence of the real VeSync request first.
-7. Run `python scripts/validate.py` and
-   `python -m compileall -q custom_components scripts`.
-8. Keep documentation explicit about what has and has not been verified against
-   a real VeSync account.
+1. Describe the problem and link relevant Home Assistant or `pyvesync` issues.
+2. Add focused regression coverage for authentication, session restoration or reauthentication changes, including existing-entry identity where relevant.
+3. Never commit credentials, authenticator codes, tokens, account or device identifiers, raw authentication responses or HAR files. Use sanitised fixtures.
+4. Run `python scripts/validate.py` and `python -m compileall -q custom_components scripts`. Run the runtime smoke tests with the Home Assistant and pyvesync versions pinned in CI when those dependencies are available.
+5. State precisely which behaviours were tested with a real account and which were only checked in tests.
 
-Once the actual MFA verification request is known, implement and test it in an
-isolated authentication layer first. Moving that work into a same-domain VeSync
-replacement requires separate regression tests for existing Home Assistant config
-entries, device identifiers and entity IDs.
+The long-term upstream path is to implement MFA support in `pyvesync`, then integrate its public API into Home Assistant Core. See the upstream status in the README.

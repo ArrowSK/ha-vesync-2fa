@@ -4,6 +4,10 @@
 
 Version 1.0.2 is the current production release. The installable HACS package exposes exactly one integration, `custom_components/vesync`. The earlier isolated probe is preserved in Git history rather than shipped alongside the production integration, so HACS has an unambiguous integration domain.
 
+## Reported use and verification
+
+The repository owner reports using this integration locally for approximately two to three months. This is a report of use on one installation, not a guarantee for every device, account, Home Assistant version or reauthentication scenario. The checks and live tests described below establish the specific behaviours they cover.
+
 ## What has been proven
 
 The current VeSync account-level MFA flow was captured from VeSync's own account website and then reproduced from Home Assistant.
