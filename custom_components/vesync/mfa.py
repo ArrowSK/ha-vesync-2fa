@@ -56,7 +56,11 @@ def region_for_country(country_code: str) -> str:
 def is_mfa_required_error(error: Exception) -> bool:
     """Recognize pyvesync's current MFA-required login error."""
     text = str(error).casefold()
-    return "2fa authentication" in text or "requires 2fa" in text
+    return (
+        "2fa authentication" in text
+        or "requires 2fa" in text
+        or "authenticator code required" in text
+    )
 
 
 def _web_context(

@@ -123,7 +123,7 @@ CI checks repository structure, Python compilation, Hassfest, HACS validation, H
 
 The long-term solution belongs upstream rather than in a permanent same-domain custom override.
 
-`webdjoe/pyvesync#367` is the open, planned 2FA enhancement for the library. The confirmed protocol and successful Home Assistant/`pyvesync` session test from this project have been posted there so the library maintainers have a reproducible implementation path.
+`webdjoe/pyvesync#367` is the open 2FA enhancement for the library. [Draft PR #680](https://github.com/webdjoe/pyvesync/pull/680) proposes an upstream implementation; it still needs live verification and maintainer review. The confirmed protocol and successful Home Assistant/`pyvesync` session test from this project have been posted there so the library maintainers have a reproducible implementation path.
 
 The earlier Home Assistant issue `home-assistant/core#153551` documents the same 2FA login failure, but that issue is closed and its conversation is locked, so new findings cannot be posted to it directly.
 
