@@ -28,6 +28,7 @@ from .mfa import (
     MFAError,
     MFAInvalidCode,
     MFARateLimited,
+    MFAStageError,
     async_login_with_otp,
     is_mfa_required_error,
 )
@@ -233,11 +234,17 @@ class VeSyncFlowHandler(ConfigFlow, domain=DOMAIN):
                 country_code=country_code,
                 time_zone=str(self.hass.config.time_zone),
             )
+        except MFAStageError as err:
+            return self._show_mfa_form(
+                step_id=step_id,
+                values={CONF_COUNTRY_CODE: country_code},
+                errors={"base": err.translation_key},
+            )
         except MFAInvalidCode:
             return self._show_mfa_form(
                 step_id=step_id,
                 values={CONF_COUNTRY_CODE: country_code},
-                errors={CONF_OTP_CODE: "invalid_otp"},
+                errors={CONF_OTP_CODE: "otp_rejected"},
             )
         except MFARateLimited:
             return self._show_mfa_form(

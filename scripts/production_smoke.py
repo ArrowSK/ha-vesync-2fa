@@ -33,7 +33,31 @@ def main() -> None:
         (ROOT / "custom_components" / "vesync" / "manifest.json").read_text()
     )
     assert manifest["domain"] == "vesync"
-    assert manifest["version"] == "1.0.2"
+    assert manifest["version"] == "1.0.3b2"
+    labels = json.loads(
+        (ROOT / "custom_components/vesync/translations/en.json").read_text()
+    )["config"]
+    for step in ("user", "reauth_confirm"):
+        fields = labels["step"][step]["data"]
+        assert fields["username"] == "Email address"
+        assert fields["password"] == "Password"
+    assert "[%key:" not in json.dumps(labels)
+    for stage in ("challenge", "verification", "exchange"):
+        try:
+            mfa._raise_auth_error(200, {"msg": "expired", "code": -11265129}, stage=stage)
+        except mfa.MFAStageError as exc:
+            assert exc.translation_key == (
+                "authorization_expired" if stage == "exchange" else f"{stage}_failed"
+            )
+            assert exc.translation_key in labels["error"]
+        else:
+            raise AssertionError("Expected a stage-specific sign-in failure")
+    try:
+        mfa._raise_auth_error(200, {"code": -11231129}, stage="verification")
+    except mfa.MFAInvalidCode:
+        assert labels["error"]["invalid_otp"] != labels["error"]["otp_rejected"]
+    else:
+        raise AssertionError("Expected a rejected authenticator code")
     assert integration.PLATFORMS
     assert mfa.region_for_country("HU") == "EU"
     assert mfa.region_for_country("US") == "US"

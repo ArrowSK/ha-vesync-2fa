@@ -2,15 +2,20 @@
   "config": {
     "abort": {
       "already_configured": "VeSync account is already configured",
-      "reauth_successful": "[%key:common::config_flow::abort::reauth_successful%]",
+      "reauth_successful": "VeSync sign-in succeeded.",
       "wrong_account": "The account you are trying to re-authenticate is different from the one configured"
     },
     "error": {
       "account_locked": "VeSync reports that the account is locked. Wait before trying again.",
       "api_response_error": "API response error",
-      "invalid_auth": "[%key:common::config_flow::error::invalid_auth%]",
-      "invalid_otp": "Enter a current numeric authenticator code.",
-      "mfa_failed": "VeSync rejected the two-factor authentication request. Check the code and account country and try again.",
+      "invalid_auth": "Unable to sign in to VeSync. Check your email address and password.",
+      "invalid_otp": "Enter 6 to 8 digits from your authenticator app.",
+      "otp_rejected": "VeSync rejected the authenticator code. Wait for a new code before trying again.",
+      "challenge_failed": "VeSync could not start verification. Close this dialog and sign in again.",
+      "verification_failed": "VeSync could not complete two-factor verification.",
+      "authorization_expired": "VeSync reported that the temporary authorisation expired during session creation. Close this dialog and sign in again.",
+      "exchange_failed": "VeSync could not create a session after authorisation. Close this dialog and sign in again.",
+      "mfa_failed": "Unable to complete VeSync two-factor authentication.",
       "rate_limited": "VeSync is rate limiting authentication attempts. Wait before trying again.",
       "server_error": "Server error occurred"
     },
@@ -29,15 +34,15 @@
       },
       "reauth_confirm": {
         "data": {
-          "password": "[%key:common::config_flow::data::password%]",
-          "username": "[%key:common::config_flow::data::email%]"
+          "password": "Password",
+          "username": "Email address"
         },
         "data_description": {
           "password": "Password associated with your VeSync account",
           "username": "Email address associated with your VeSync account"
         },
         "description": "The VeSync session expired. Enter the account credentials; if two-factor authentication is enabled, the authenticator-code step follows.",
-        "title": "[%key:common::config_flow::title::reauth%]"
+        "title": "Sign in to VeSync again"
       },
       "reauth_mfa": {
         "data": {
@@ -53,8 +58,8 @@
       },
       "user": {
         "data": {
-          "password": "[%key:common::config_flow::data::password%]",
-          "username": "[%key:common::config_flow::data::email%]"
+          "password": "Password",
+          "username": "Email address"
         },
         "data_description": {
           "password": "Password associated with your VeSync account",
@@ -141,7 +146,7 @@
   },
   "exceptions": {
     "api_response_error": {"message": "Invalid response from the VeSync API"},
-    "invalid_auth": {"message": "[%key:common::config_flow::error::invalid_auth%]"},
+    "invalid_auth": {"message": "Unable to sign in to VeSync. Check your email address and password."},
     "server_error": {"message": "Server error occurred while connecting to VeSync"}
   },
   "services": {

@@ -26,6 +26,14 @@ class MFAError(Exception):
     """Base error for the VeSync MFA flow."""
 
 
+class MFAStageError(MFAError):
+    """Report a failed sign-in stage without exposing the server response."""
+
+    def __init__(self, translation_key: str) -> None:
+        super().__init__(translation_key)
+        self.translation_key = translation_key
+
+
 class MFAInvalidCode(MFAError):
     """The submitted authenticator code was rejected or expired."""
 
@@ -111,21 +119,32 @@ async def _post_wrapped(
             status = response.status
             raw = await response.json(content_type=None)
     except (ClientError, TimeoutError, ValueError, TypeError) as exc:
+        if endpoint == _MFA_ENDPOINT:
+            raise MFAStageError("verification_failed") from exc
         raise MFAError("Unable to obtain a usable response from VeSync") from exc
     if not isinstance(raw, dict):
+        if endpoint == _MFA_ENDPOINT:
+            raise MFAStageError("verification_failed")
         raise MFAError("VeSync returned an invalid authentication response")
     return status, raw
 
 
-def _raise_auth_error(status: int, raw: dict[str, Any]) -> None:
+def _raise_auth_error(status: int, raw: dict[str, Any], *, stage: str) -> None:
     message = str(raw.get("msg") or "").casefold()
-    if status == 429 or "too many" in message or "rate" in message:
+    if status == 429 or "too many" in message or "rate limit" in message:
         raise MFARateLimited("VeSync rate-limited the authentication request")
     if "locked" in message or "frozen" in message:
         raise MFAAccountLocked("VeSync reported the account as locked")
-    if any(word in message for word in ("invalid", "incorrect", "wrong", "expired")):
+    if stage == "exchange" and raw.get("code") == -11265129:
+        raise MFAStageError("authorization_expired")
+    if stage == "verification" and raw.get("code") == -11231129:
         raise MFAInvalidCode("The authenticator code was rejected or expired")
-    raise MFAError("VeSync rejected the MFA request")
+    if stage == "challenge" and not any(
+        word in message for word in ("invalid", "incorrect", "wrong", "expired")
+    ):
+        # Keep the existing EU fallback before the code has been submitted.
+        raise MFAError("Unable to start verification")
+    raise MFAStageError(f"{stage}_failed")
 
 
 async def _exchange_authorize_code(
@@ -155,16 +174,16 @@ async def _exchange_authorize_code(
             status = response.status
             raw = await response.json(content_type=None)
     except (ClientError, TimeoutError, ValueError, TypeError) as exc:
-        raise MFAError("Unable to exchange the VeSync authorization code") from exc
+        raise MFAStageError("exchange_failed") from exc
     if not isinstance(raw, dict) or raw.get("code") != 0:
-        _raise_auth_error(status, raw if isinstance(raw, dict) else {})
+        _raise_auth_error(status, raw if isinstance(raw, dict) else {}, stage="exchange")
     result = raw.get("result")
     if not isinstance(result, dict):
-        raise MFAError("VeSync token response did not contain a result")
+        raise MFAStageError("exchange_failed")
     token = result.get("token")
     account_id = result.get("accountID")
     if not isinstance(token, str) or not token or not isinstance(account_id, str) or not account_id:
-        raise MFAError("VeSync token response did not contain session credentials")
+        raise MFAStageError("exchange_failed")
     actual_country = result.get("countryCode")
     actual_region = result.get("currentRegion")
     return MFASession(
@@ -221,7 +240,7 @@ async def _login_on_account_host(
             )
         raise MFAError("VeSync password response did not contain an authorization code")
     if first.get("code") != _MFA_REQUIRED_CODE:
-        _raise_auth_error(status, first)
+        _raise_auth_error(status, first, stage="challenge")
 
     biz_token = first_result.get("bizToken")
     account_id = first_result.get("accountID")
@@ -246,11 +265,11 @@ async def _login_on_account_host(
         },
     )
     if second.get("code") != 0:
-        _raise_auth_error(status, second)
+        _raise_auth_error(status, second, stage="verification")
     second_result = second.get("result") if isinstance(second.get("result"), dict) else {}
     authorize_code = second_result.get("authorizeCode")
     if not isinstance(authorize_code, str) or not authorize_code:
-        raise MFAError("VeSync MFA response did not contain an authorization code")
+        raise MFAStageError("verification_failed")
 
     return await _exchange_authorize_code(
         session,
@@ -284,7 +303,7 @@ async def async_login_with_otp(
             region=region,
             time_zone=time_zone,
         )
-    except (MFAInvalidCode, MFARateLimited, MFAAccountLocked):
+    except (MFAInvalidCode, MFARateLimited, MFAAccountLocked, MFAStageError):
         raise
     except MFAError:
         if region != "EU":
