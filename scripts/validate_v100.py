@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repository checks for VeSync 2FA 1.0.3b2."""
+"""Repository checks for VeSync 2FA 1.0.3b3."""
 
 from __future__ import annotations
 
@@ -43,8 +43,8 @@ def main() -> None:
 
     if manifest.get("domain") != "vesync":
         fail("production integration must retain the Core vesync domain")
-    if manifest.get("version") != "1.0.3b2":
-        fail("production manifest version must be 1.0.3b2")
+    if manifest.get("version") != "1.0.3b3":
+        fail("production manifest version must be 1.0.3b3")
     if manifest.get("requirements") != ["pyvesync>=3.5.1"]:
         fail("production build must require Core 2026.11-compatible pyvesync")
     if strings != translation:
