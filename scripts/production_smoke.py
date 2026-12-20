@@ -33,7 +33,7 @@ def main() -> None:
         (ROOT / "custom_components" / "vesync" / "manifest.json").read_text()
     )
     assert manifest["domain"] == "vesync"
-    assert manifest["version"] == "1.0.2"
+    assert manifest["version"] == "1.0.3b1"
     assert integration.PLATFORMS
     assert mfa.region_for_country("HU") == "EU"
     assert mfa.region_for_country("US") == "US"
